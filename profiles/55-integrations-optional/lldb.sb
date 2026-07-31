@@ -2,11 +2,12 @@
 ;; Integration: LLDB
 ;; LLDB/debugserver toolchain access and debugger-grade host process inspection.
 ;; Source: 55-integrations-optional/lldb.sb
-;; $$require=55-integrations-optional/process-control.sb$$
+;; $$require=55-integrations-optional/process-control.sb,55-integrations-optional/process-inspection.sb$$
 ;; ---------------------------------------------------------------------------
 
-;; Extends the default Apple toolchain core + process-control with LLDB-specific
-;; developer-root access and host inspection rights for debugger workflows.
+;; Extends the default Apple toolchain core + process-control +
+;; process-inspection with LLDB-specific developer-root access and host task
+;; control rights for debugger workflows.
 ;; Note: successful attach still depends on host macOS debugger policy
 ;; (taskgated, SIP/hardened targets, developer tooling installation, etc.).
 

@@ -65,7 +65,11 @@ Policy scope options:
       Note: shell-init reads shell startup files; audit them for credentials
             exported into the environment before enabling
       Note: process-control enables host process enumeration/signalling
-      Note: lldb enables LLDB toolchain + task-port access and implies process-control
+      Note: process-inspection enables read-only host metrics; Apple ps/top run
+            without the inherited sandbox because macOS refuses them otherwise;
+            inspection can expose command arguments and environment values
+      Note: lldb enables LLDB toolchain + task-port access and implies
+            process-control and process-inspection
       Note: xcode enables Xcode developer roots plus scoped build/simulator state
       Note: all-agents loads every 60-agents profile
       Note: all-apps loads every 65-apps profile

@@ -3,12 +3,13 @@
 
 load ../../test_helper.bash
 
-@test "[POLICY-ONLY] enable=lldb adds lldb grants and implicit process-control" {
+@test "[POLICY-ONLY] enable=lldb adds lldb grants and implicit process tooling" {
   local profile
   profile="$(safehouse_profile --enable=lldb)"
 
   sft_assert_includes_source "$profile" "55-integrations-optional/lldb.sb"
   sft_assert_includes_source "$profile" "55-integrations-optional/process-control.sb"
+  sft_assert_includes_source "$profile" "55-integrations-optional/process-inspection.sb"
   sft_assert_omits_source "$profile" "55-integrations-optional/xcode.sb"
   sft_assert_contains "$profile" '(subpath "/Library/Developer/PrivateFrameworks")'
   sft_assert_contains "$profile" '(regex #"^/Applications/Xcode[^/]*\.app(/.*)?$")'

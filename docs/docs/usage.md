@@ -77,6 +77,9 @@ safehouse --enable=browser-native-messaging -- codex
 # Host process enumeration/signalling for local debugging
 safehouse --enable=process-control -- claude --dangerously-skip-permissions
 
+# Read-only host process metrics via ps, top, and footprint
+safehouse --enable=process-inspection -- claude --dangerously-skip-permissions
+
 # LLDB/debugger allowances for agent-driven native debugging
 safehouse --enable=lldb -- claude --dangerously-skip-permissions
 
@@ -95,7 +98,9 @@ Common Apple shimmed tools such as `/usr/bin/git`, `/usr/bin/make`, and `/usr/bi
 
 Before using `--enable=shell-init`, audit shell startup/config files for credentials or tokens exported into the environment. Agents may inherit values set by files such as `.zshrc`, `.bashrc`, `.bash_profile`, and fish config.
 
-`--enable=lldb` opens the sandbox side for LLDB/debugger workflows, but macOS can still deny attach to protected or non-debuggable targets.
+`--enable=process-inspection` grants read-only host process and task metrics. The Apple-owned `/bin/ps` and `/usr/bin/top` binaries run without the inherited Safehouse profile because macOS refuses to launch their setuid executables inside a deny-by-default Seatbelt sandbox. `footprint` remains sandboxed, including its output paths. Process inspection can expose command arguments or environment values containing credentials.
+
+`--enable=lldb` includes `process-control` and `process-inspection`, then opens the additional sandbox side for LLDB/debugger workflows. macOS can still deny attach to protected or non-debuggable targets.
 
 `--enable=xcode` is for Xcode builds, simulator/device tooling, and per-user Xcode state. It does not grant debugger task-port access; keep `--enable=lldb` separate for real debugger sessions.
 

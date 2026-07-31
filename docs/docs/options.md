@@ -42,6 +42,7 @@
 - `browser-native-messaging`
 - `shell-init`
 - `process-control`
+- `process-inspection`
 - `lldb`
 - `vscode`
 - `xcode`
@@ -56,6 +57,8 @@ Common Apple shimmed developer tools such as `/usr/bin/git`, `/usr/bin/make`, an
 `keychain` is mainly for plugin or helper flows that need macOS credential access but are not auto-detected by a built-in Safehouse profile. For example, core `opencode` does not require keychain access, but plugin-based auth flows such as `opencode-claude-auth` can opt in with `--enable=keychain`.
 
 Before using `--enable=shell-init`, audit shell startup/config files for credentials or tokens exported into the environment. Agents may inherit values set by files such as `.zshrc`, `.bashrc`, `.bash_profile`, and fish config.
+
+`process-inspection` enables read-only host process metrics through tools such as `ps`, `top`, and `footprint`. The Apple-owned `/bin/ps` and `/usr/bin/top` binaries run without the inherited Safehouse profile because macOS refuses to launch their setuid executables inside a deny-by-default Seatbelt sandbox. Other tools, including `footprint`, remain sandboxed. Process inspection can expose command arguments or environment values containing credentials.
 
 `vscode` is explicit cold-start editor integration for Visual Studio Code. For Claude's external-editor handoff:
 

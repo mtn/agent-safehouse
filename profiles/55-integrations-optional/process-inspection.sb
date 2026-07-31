@@ -1,0 +1,49 @@
+;; ---------------------------------------------------------------------------
+;; Integration: Process Inspection
+;; Read-only host process inspection for local diagnostics and monitoring.
+;; Source: 55-integrations-optional/process-inspection.sb
+;; ---------------------------------------------------------------------------
+
+;; `ps` and `top` are Apple-owned setuid-root binaries. macOS refuses to launch
+;; them from a deny-by-default Seatbelt sandbox even when ordinary process-exec
+;; and host task inspection are allowed. Run only these immutable system tools
+;; without the inherited profile, matching Apple's own diagnostic profiles.
+;;
+;; `footprint` remains sandboxed so options such as `--json <path>` cannot bypass
+;; Safehouse's filesystem policy.
+(allow process-exec
+    (literal "/bin/ps")
+    (literal "/usr/bin/top")
+    (with no-sandbox)
+)
+
+;; Host process enumeration and resource accounting used by `footprint` and
+;; other read-only monitoring tools.
+(allow mach-lookup
+    (global-name "com.apple.sysmond")
+)
+(allow process-info-listpids)
+(allow process-info-pidinfo)
+(allow process-info-codesignature)
+(allow process-info-rusage)
+
+;; Read-only task ports used by `footprint`, `sample`, and `leaks`. This does not
+;; grant debugger-grade task control.
+(allow mach-task-read mach-task-name
+    (target others)
+)
+
+;; `footprint` configures these two accounting modes while inspecting VM regions.
+;; Keep writes restricted to the exact sysctls used by Apple's own diagnostic
+;; sandbox profiles.
+(allow sysctl-read sysctl-write
+    (sysctl-name "vm.self_region_page_size")
+)
+(allow sysctl-read sysctl-write
+    (sysctl-name "vm.self_region_footprint")
+)
+
+;; Read-only APFS query used to classify purgeable file-backed memory.
+(allow system-fsctl
+    (fsctl-command APFSIOC_GET_PURGEABLE_FILE_FLAGS)
+)

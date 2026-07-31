@@ -51,7 +51,8 @@ Enable only when required for the current task:
 - `browser-native-messaging`: browser host messaging integration.
 - `playwright-chrome`: Playwright Chrome-family channels plus injected `PLAYWRIGHT_MCP_SANDBOX=false`.
 - `process-control`: host process enumeration/signalling for local supervision tools.
-- `lldb`: LLDB/debugger toolchain access plus debugger-grade host process inspection.
+- `process-inspection`: read-only host process metrics through `ps`, `top`, and `footprint`; the Apple-owned `ps` and `top` binaries run without the inherited sandbox.
+- `lldb`: LLDB/debugger toolchain access plus debugger-grade host process inspection; implies `process-control` and `process-inspection`.
 - `vscode`: Visual Studio Code desktop/editor integration, including cold-start Claude editor handoff support. Without `--enable=vscode`, Claude can only reuse an already-running VS Code instance for external-editor handoff. If `EDITOR` or `VISUAL` is set, Safehouse does not inject the VS Code-specific Claude fallback.
 - `xcode`: full Xcode developer roots plus Xcode/CoreSimulator user state.
 - `macos-gui`: GUI app-related integration paths.
@@ -68,7 +69,8 @@ Enable only when required for the current task:
 - Browser profile/cookie/session data, even when `browser-native-messaging` is enabled.
 - Shell startup files unless `shell-init` is enabled.
 - Clipboard access unless `clipboard` is enabled.
-- Host process enumeration/control unless `process-control` or `lldb` is enabled.
+- Read-only host process/task inspection unless `process-inspection` or `lldb` is enabled.
+- Host process signalling unless `process-control` or `lldb` is enabled.
 - LLDB/debugger toolchain and task-port access unless `lldb` is enabled.
 - Full Xcode developer roots and Xcode/CoreSimulator state unless `xcode` is enabled.
 - Broad raw device access under `/dev`.
@@ -86,7 +88,7 @@ Enable only when required for the current task:
 - **Docker/k8s workflow**: enable `docker` and/or `kubectl` only while needed.
 - **Native builds via Apple shims**: common `/usr/bin/git`, `/usr/bin/make`, and `/usr/bin/clang` flows work by default via the Apple toolchain core profile.
 - **Full Xcode builds / simulator flows**: add `--enable=xcode`; reserve `--enable=lldb` for debugger sessions.
-- **Local process triage**: prefer `process-control`; reserve `lldb` for real debugger sessions.
+- **Local process metrics**: use `process-inspection`; use `process-control` only when signalling is needed, and reserve `lldb` for real debugger sessions.
 - **IDE app-hosted agents**: enable `electron` and add `all-agents` only if extension-hosted CLIs require it.
 
 ## Before You Enable Anything

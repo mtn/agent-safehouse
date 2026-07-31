@@ -23,6 +23,7 @@ Each policy rule should answer one question:
 - Filesystem reads for core macOS/system/toolchain paths needed for shells, compilers, and package managers.
 - Curated Apple Command Line Tools paths for common shimmed developer tools such as `git`, `make`, and `clang`.
 - Process execution/forking so normal dev subprocess trees work.
+- Read-only host process/task inspection only when `--enable=process-inspection` or `--enable=lldb` is selected.
 - Host process enumeration/signalling only when `--enable=process-control` or `--enable=lldb` is selected.
 - LLDB/debugger toolchain access only when `--enable=lldb` is selected.
 - Xcode developer roots and per-user build/simulator state only when `--enable=xcode` is selected.
@@ -39,12 +40,15 @@ Each policy rule should answer one question:
 - Shell startup files unless `--enable=shell-init` is used.
 - Sensitive browser profile data such as cookies, login data, history, and bookmarks.
 - Clipboard access unless `--enable=clipboard` is used.
-- Host process enumeration/control unless `--enable=process-control` or `--enable=lldb` is used.
+- Read-only host process/task inspection unless `--enable=process-inspection` or `--enable=lldb` is used.
+- Host process signalling unless `--enable=process-control` or `--enable=lldb` is used.
 - LLDB/debugger toolchain and task-port access unless `--enable=lldb` is used.
 - Full Xcode developer roots, DerivedData, and CoreSimulator state unless `--enable=xcode` is used.
 - Broad raw device access under `/dev`.
 
 `--enable=browser-native-messaging` opens native-messaging manifest registration paths and extension-manifest reads. It does not grant browsing data.
+
+`--enable=process-inspection` runs the Apple-owned `/bin/ps` and `/usr/bin/top` binaries without the inherited Safehouse profile because macOS refuses their setuid executables inside a deny-by-default Seatbelt sandbox. The exception is restricted to those immutable system binaries; `footprint` and its output paths remain sandboxed. Process inspection can expose command arguments or environment values containing credentials.
 
 ## Important Limitations
 
